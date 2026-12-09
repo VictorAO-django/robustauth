@@ -14,6 +14,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers as drf_serializers
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -93,6 +94,9 @@ class LoginView(APIView):
     authentication_classes = []
     permission_classes = []
 
+    def get_serializer_class(self):
+        return _get_login_serializer_class()
+
     @extend_schema(
         # tags=["Authentication"],
         summary="Login",
@@ -141,9 +145,6 @@ class LoginView(APIView):
             ),
         },
     )
-    def get_serializer_class(self):
-        return _get_login_serializer_class()
-
     def post(self, request):
         serializer_class = self.get_serializer_class()
         serializer = serializer_class(data=request.data, context={"request": request})
@@ -410,10 +411,10 @@ class RevokeSessionView(APIView):
             session = Session.objects.get(
                 pk=session_id, user=request.user, state=Session.State.ACTIVE
             )
-        except Session.DoesNotExist:
-            return Response(
-                {"detail": "Session not found."}, status=status.HTTP_404_NOT_FOUND
-            )
+        except Session.DoesNotExist as err:
+            # Raised, not returned, so a project's EXCEPTION_HANDLER shapes it.
+            # With DRF's default handler the body is still {"detail": ...}.
+            raise NotFound("Session not found.") from err
         SessionManager.logout_session(session)
         return Response({"detail": "Session revoked."}, status=status.HTTP_200_OK)
 
@@ -485,6 +486,11 @@ class LoginHistoryView(ListAPIView):
     serializer_class = LoginHistorySerializer
 
     def get_queryset(self):
-        return LoginHistory.objects.filter(user=self.request.user)[
-            : self.request.query_params.get("limit", 50)
-        ]
+        # The query string is a str: slicing with it raised TypeError. Parse it,
+        # fall back to the default on junk, and cap it.
+        try:
+            limit = int(self.request.query_params.get("limit", 50))
+        except (TypeError, ValueError):
+            limit = 50
+        limit = max(1, min(limit, 200))
+        return LoginHistory.objects.filter(user=self.request.user)[:limit]

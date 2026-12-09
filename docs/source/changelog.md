@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.1.2] - 2026-12-09
+
+### Fixed
+- Added the missing `0003` migration. The models had drifted from the shipped
+  migrations, so `makemigrations` in a project wanted to write one inside
+  `site-packages`. It renames three indexes to Django's generated names and
+  aligns `expires_at` and `LoginHistory.user` with the models.
+- `@extend_schema` on `LoginView` decorated `get_serializer_class` instead of
+  `post`, so the login summary, description and examples were dropped from the
+  OpenAPI schema.
+- `RevokeSessionView` now raises `NotFound` instead of returning a hand-built
+  404, so a project's `EXCEPTION_HANDLER` can shape it. The default body is
+  unchanged (`{"detail": "Session not found."}`).
+- `LoginHistoryView` sliced the queryset with the raw `?limit=` string and raised
+  `TypeError` whenever it was passed. It is now parsed, defaults to 50 on junk,
+  and is limited to 1-200.
+
+
 ## [0.1.1] - 2026-06-03
 
 ### Fixed
@@ -40,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full test suite (31 tests)
 - PyPI packaging via `pyproject.toml`
 
-[Unreleased]: https://github.com/VictorAO-django/robustauth/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/VictorAO-django/robustauth/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/VictorAO-django/robustauth/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/VictorAO-django/robustauth/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/VictorAO-django/robustauth/releases/tag/v0.1.0
