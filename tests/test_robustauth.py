@@ -211,6 +211,27 @@ class TestRefreshTokenRotation(TestCase):
         with self.assertRaises(ValueError):
             SessionManager.refresh_session(pair.refresh_token)
 
+    def test_a_session_past_max_session_age_cannot_refresh_and_is_revoked(self):
+        user = make_user()
+        pair = SessionManager.create_session(user)
+        Session.objects.filter(pk=pair.session.pk).update(created_at=timezone.now() - timedelta(days=31))
+        with patch.object(robust_settings, "_user", {"MAX_SESSION_AGE": 30 * 86400}):
+            with self.assertRaises(ValueError):
+                SessionManager.refresh_session(pair.refresh_token)
+        self.assertEqual(Session.objects.get(pk=pair.session.pk).state, Session.State.REVOKED)
+
+    def test_a_young_session_refreshes_with_max_session_age_set(self):
+        user = make_user()
+        pair = SessionManager.create_session(user)
+        with patch.object(robust_settings, "_user", {"MAX_SESSION_AGE": 30 * 86400}):
+            SessionManager.refresh_session(pair.refresh_token)
+
+    def test_no_max_session_age_means_no_limit(self):
+        user = make_user()
+        pair = SessionManager.create_session(user)
+        Session.objects.filter(pk=pair.session.pk).update(created_at=timezone.now() - timedelta(days=3650))
+        SessionManager.refresh_session(pair.refresh_token)
+
     def test_new_access_token_authenticates(self):
         user = make_user()
         pair1 = SessionManager.create_session(user)

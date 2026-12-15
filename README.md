@@ -379,6 +379,7 @@ CELERY_BEAT_SCHEDULE = {
 | `MAX_HISTORY_ENTRIES` | `100` | Max history rows kept per user |
 | `FAILED_LOGIN_THRESHOLD` | `5` | Failures before `brute_force_threshold_hit` fires |
 | `FAILED_LOGIN_WINDOW` | `300` | Window in seconds for counting failures |
+| `MAX_SESSION_AGE` | `None` | Seconds since sign-in after which a session can no longer be refreshed (it is revoked); `None` = no limit |
 | `SLIDING_SESSION` | `False` | Reset access token expiry on activity |
 | `SLIDING_SESSION_TTL` | `1800` | Inactivity timeout for sliding sessions |
 

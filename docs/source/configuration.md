@@ -132,6 +132,7 @@ def reset_password(request):
 
 | Setting | Default | Description |
 |---|---|---|
+| `MAX_SESSION_AGE` | `None` | Seconds since sign-in after which a session can no longer be refreshed (it is revoked); `None` = no limit |
 | `SLIDING_SESSION` | `False` | When `True`, both access and refresh token expiry are reset on every authenticated request |
 | `SLIDING_SESSION_TTL` | `1800` | Token extension in seconds when sliding sessions are enabled. With inactivity > 30 min, tokens expire (30 min) |
 

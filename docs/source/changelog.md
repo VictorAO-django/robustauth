@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-15
+
+### Added
+- `MAX_SESSION_AGE` (seconds, default `None`): an absolute limit on how long one sign-in may live. Refresh tokens slide
+  forward each time a session is used, so an active session otherwise never ends. With the setting, a refresh made after
+  that long since sign-in is refused (`ValueError`, a 400 from the refresh endpoint) and the session is revoked.
+
 
 ## [0.1.2] - 2026-12-09
 

@@ -6,6 +6,7 @@ sessions lives here so views/serializers stay thin.
 """
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from django.db import transaction
@@ -115,6 +116,12 @@ class SessionManager:
                 cls._handle_possible_reuse(raw_refresh_token, ip_address, user_agent)
             raise ValueError("Invalid or expired refresh token.")
         
+        # An absolute cap on how long one sign-in may live, however often it is used (tokens slide forward, so nothing else ends it).
+        max_age = robust_settings.MAX_SESSION_AGE
+        if max_age is not None and rt.session.created_at <= timezone.now() - timedelta(seconds=max_age):
+            rt.session.revoke()
+            raise ValueError("Session has reached its maximum age. Sign in again.")
+
         # Now do the actual refresh in an atomic transaction
         return cls._refresh_session_atomic(rt, ip_address, user_agent)
 
