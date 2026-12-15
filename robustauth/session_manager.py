@@ -116,9 +116,11 @@ class SessionManager:
                 cls._handle_possible_reuse(raw_refresh_token, ip_address, user_agent)
             raise ValueError("Invalid or expired refresh token.")
         
-        # An absolute cap on how long one sign-in may live, however often it is used (tokens slide forward, so nothing else ends it).
+        # An absolute cap on how long one sign-in may live, however often it is used
+        # (tokens slide forward, so nothing else ends it).
         max_age = robust_settings.MAX_SESSION_AGE
-        if max_age is not None and rt.session.created_at <= timezone.now() - timedelta(seconds=max_age):
+        oldest = timezone.now() - timedelta(seconds=max_age) if max_age is not None else None
+        if oldest is not None and rt.session.created_at <= oldest:
             rt.session.revoke()
             raise ValueError("Session has reached its maximum age. Sign in again.")
 

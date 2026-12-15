@@ -40,8 +40,9 @@ DEFAULTS = {
     "FAILED_LOGIN_THRESHOLD": 5,       # failures before lockout signal fires
     "FAILED_LOGIN_WINDOW": 300,        # seconds
 
-    # Absolute session age in seconds (None = no limit). Refresh tokens slide forward as a session is used, so without this
-    # an active session never ends; with it, a refresh after this long since sign-in is refused and the session is revoked.
+    # Absolute session age in seconds (None = no limit). Refresh tokens slide forward as a
+    # session is used, so without this an active session never ends; with it, a refresh made
+    # after this long since sign-in is refused and the session is revoked.
     "MAX_SESSION_AGE": None,
 
     # Sliding session: reset expiry on activity
